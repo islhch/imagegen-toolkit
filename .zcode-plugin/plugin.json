@@ -1,0 +1,25 @@
+{
+  "name": "image-generation",
+  "version": "0.1.0",
+  "description": "通过 OpenAI 兼容中转站生图、改图、多图合成或生成 GIF（支持 gpt-image-2.6 系列），结果保存到工作区。",
+  "description_i18n": {
+    "en": "Generate, edit, composite, or animate images through an OpenAI-compatible relay (gpt-image-2.6 family) and save the result into the workspace.",
+    "zh-CN": "通过 OpenAI 兼容中转站生图、改图、多图合成或生成 GIF（支持 gpt-image-2.6 系列），结果保存到工作区。"
+  },
+  "author": {
+    "name": "lihuichao",
+    "email": "islhch@163.com"
+  },
+  "license": "Apache-2.0",
+  "keywords": ["image-generation", "text-to-image", "image-to-image", "image-edit", "gif", "openai", "mcp"],
+  "skills": "./skills",
+  "mcpServers": {
+    "image_generation": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${ZCODE_PLUGIN_ROOT}/mcp/server.mjs"],
+      "cwd": "${ZCODE_PROJECT_DIR}",
+      "timeoutMs": 330000
+    }
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+generated-images/
+*.log
+.env
+.env.*
+*.local.json
+.DS_Store
+Thumbs.db
