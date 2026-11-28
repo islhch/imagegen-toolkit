@@ -18,7 +18,7 @@ import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const SERVER_NAME = "imagegen-toolkit";
-const SERVER_VERSION = "0.1.0";
+const SERVER_VERSION = "0.1.1";
 const TOOL_NAME = "generate_image";
 
 const CONFIG_PATH_ENV = "IMAGE_GENERATION_CONFIG";

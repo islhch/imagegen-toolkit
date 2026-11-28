@@ -60,7 +60,7 @@ This writes `~/.zcode/image-generation.json`. **Never commit that file.** Genera
 
 - Keep the MCP server **zero-dependency and stdio-only**. Do not add npm dependencies or start a local HTTP server.
 - Keep the skill at `skills/generate-image/SKILL.md`. The loader convention is `skills/<name>/SKILL.md`; do not flatten it.
-- The version is fixed at **0.1.0** for now. Do not bump `package.json`, `.zcode-plugin/plugin.json`, or `SERVER_VERSION` in a PR; releases and tags are handled by the maintainer.
+- Do not bump `package.json`, `.zcode-plugin/plugin.json`, or `SERVER_VERSION` in a PR; releases and tags are handled by the maintainer.
 - Preserve the security model: workspace-only paths, no overwrite, size limits, https-only downloads with checked redirects, key redaction, and untrusted relay text being folded and quoted.
 - Keep parameter descriptions in `mcp/server.mjs` and the parameter tables in the READMEs in sync.
 - Update the relevant docs when behavior or parameters change: [README.md](README.md), [README_CN.md](README_CN.md), [OTHER_AGENTS.md](OTHER_AGENTS.md), and the skill references.
@@ -104,7 +104,7 @@ PRs are merged by maintainers, usually with a squash merge. A good PR:
 - Includes the manual verification you ran, and notes if live generation was not possible.
 - Avoids unrelated formatting or refactors.
 - Contains no secrets, config files, or generated images.
-- Keeps the version at 0.1.0.
+- Leaves the version bump to the maintainer.
 
 ## Release process
 

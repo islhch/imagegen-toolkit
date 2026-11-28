@@ -126,7 +126,7 @@ Do not commit the config: it contains the relay API key. Only use a relay you tr
 - **Proxy**: proxy auto-detection reads the Windows registry. On macOS/Linux set `"proxy": "http://127.0.0.1:7890"` (or `"off"`) in the config. The `--use-env-proxy` re-exec requires Node 22.19+.
 - **Images may be WebP**: the relay can return a format different from the requested one; the server saves by magic bytes and reports the actual path/format.
 - **Transport**: stdio only. If a client supports only HTTP/SSE MCP servers, put a bridge in front or use a client with stdio support.
-- **Version**: the server reports `0.1.0`.
+- **Version**: the server reports `0.1.1`.
 - **License**: Apache-2.0. The repository's own license is in [LICENSE](LICENSE). The skill's prompting guidance is adapted from OpenAI's imagegen skill; see [licenses/openai-imagegen-LICENSE.txt](licenses/openai-imagegen-LICENSE.txt).
 
 ## What to copy

@@ -1,6 +1,6 @@
 {
   "name": "imagegen-toolkit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "通过 OpenAI 兼容中转站生图、改图、多图合成或生成 GIF（支持 gpt-image-2.6 系列），结果保存到工作区。",
   "description_i18n": {
     "en": "Generate, edit, composite, or animate images through an OpenAI-compatible relay (gpt-image-2.6 family) and save the result into the workspace.",
