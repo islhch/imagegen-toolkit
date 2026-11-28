@@ -6,4 +6,3 @@ generated-images/
 *.local.json
 .DS_Store
 Thumbs.db
-marketplace.json
