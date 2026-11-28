@@ -108,7 +108,7 @@ PRs are merged by maintainers, usually with a squash merge. A good PR:
 
 ## Release process
 
-Maintainers create annotated tags (`v0.1.0`, …). Pushing a `v*` tag triggers `.github/workflows/release.yml`, which packages `image-generation-toolkit.zip` and publishes a GitHub Release with a SHA-256 checksum. Do not create release tags from a PR branch.
+Maintainers create annotated tags (`v0.1.0`, …). Pushing a `v*` tag triggers `.github/workflows/release.yml`, which packages `imagegen-toolkit.zip` and publishes a GitHub Release with a SHA-256 checksum. Do not create release tags from a PR branch.
 
 ## License
 

@@ -16,11 +16,11 @@ jobs:
       - name: Package plugin
         run: |
           set -euo pipefail
-          zip -r image-generation-toolkit.zip \
+          zip -r imagegen-toolkit.zip \
             .zcode-plugin mcp skills licenses package.json README.md README_CN.md \
             OTHER_AGENTS.md setup.mjs LICENSE
-          sha256sum image-generation-toolkit.zip > image-generation-toolkit.zip.sha256
-          unzip -l image-generation-toolkit.zip
+          sha256sum imagegen-toolkit.zip > imagegen-toolkit.zip.sha256
+          unzip -l imagegen-toolkit.zip
 
       - name: Create or update GitHub release
         env:
@@ -28,8 +28,8 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" image-generation-toolkit.zip image-generation-toolkit.zip.sha256 --clobber
+            gh release upload "$GITHUB_REF_NAME" imagegen-toolkit.zip imagegen-toolkit.zip.sha256 --clobber
           else
-            gh release create "$GITHUB_REF_NAME" image-generation-toolkit.zip image-generation-toolkit.zip.sha256 \
+            gh release create "$GITHUB_REF_NAME" imagegen-toolkit.zip imagegen-toolkit.zip.sha256 \
               --title "$GITHUB_REF_NAME" --generate-notes
           fi

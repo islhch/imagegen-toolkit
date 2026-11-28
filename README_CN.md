@@ -157,7 +157,7 @@ MCP 服务和技能并不绑定 ZCode。Claude Code、Codex、Cursor/Cline 等�
 ## CI 与发布
 
 - [`.github/workflows/ci.yml`](.github/workflows/ci.yml)：在 Node 20/22 上检查语法、JSON、技能 frontmatter、相对链接和 MCP 握手。
-- [`.github/workflows/release.yml`](.github/workflows/release.yml)：推送 `v*` 标签时打包 `image-generation-toolkit.zip`（附 SHA-256），创建 GitHub Release。
+- [`.github/workflows/release.yml`](.github/workflows/release.yml)：推送 `v*` 标签时打包 `imagegen-toolkit.zip`（附 SHA-256），创建 GitHub Release。
 
 <a id="contributing"></a>
 ## 参与贡献

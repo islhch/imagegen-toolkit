@@ -1,5 +1,5 @@
 interface:
-  display_name: "Image Gen"
+  display_name: "Imagegen Toolkit"
   short_description: "Generate or edit images through an OpenAI-compatible relay"
   icon_small: "./assets/imagegen-small.svg"
   icon_large: "./assets/imagegen.png"

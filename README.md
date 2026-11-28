@@ -155,7 +155,7 @@ The MCP server and the skill are not ZCode-specific. See [OTHER_AGENTS.md](OTHER
 ## CI and releases
 
 - [`.github/workflows/ci.yml`](.github/workflows/ci.yml) checks syntax, JSON, skill frontmatter, relative links, and an MCP handshake on Node 20/22.
-- [`.github/workflows/release.yml`](.github/workflows/release.yml) runs on `v*` tags, packages the plugin as `image-generation-toolkit.zip`, and publishes it with a SHA-256 checksum as a GitHub Release.
+- [`.github/workflows/release.yml`](.github/workflows/release.yml) runs on `v*` tags, packages the plugin as `imagegen-toolkit.zip`, and publishes it with a SHA-256 checksum as a GitHub Release.
 
 ## Contributing
 

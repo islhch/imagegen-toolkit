@@ -17,7 +17,7 @@ import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } 
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const SERVER_NAME = "image-generation";
+const SERVER_NAME = "imagegen-toolkit";
 const SERVER_VERSION = "0.1.0";
 const TOOL_NAME = "generate_image";
 
@@ -435,7 +435,7 @@ function bootstrapProxy() {
   if (!proxy) return false;
   if (!process.allowedNodeEnvironmentFlags.has("--use-env-proxy")) {
     process.stderr.write(
-      `[image-generation] 当前 Node ${process.version} 不支持 --use-env-proxy，无法通过代理访问中转站；请升级到 Node 22.19+ 或把 proxy 设为 off。\n`,
+      `[imagegen-toolkit] 当前 Node ${process.version} 不支持 --use-env-proxy，无法通过代理访问中转站；请升级到 Node 22.19+ 或把 proxy 设为 off。\n`,
     );
     return false;
   }
@@ -453,11 +453,11 @@ function bootstrapProxy() {
       windowsHide: true,
     });
   } catch (error) {
-    process.stderr.write(`[image-generation] 启动代理子进程失败：${error?.message ?? error}\n`);
+    process.stderr.write(`[imagegen-toolkit] 启动代理子进程失败：${error?.message ?? error}\n`);
     return false;
   }
   child.on("error", (error) => {
-    process.stderr.write(`[image-generation] 代理子进程错误：${error?.message ?? error}\n`);
+    process.stderr.write(`[imagegen-toolkit] 代理子进程错误：${error?.message ?? error}\n`);
     process.exit(1);
   });
   child.on("exit", (code, signal) => process.exit(signal ? 1 : (code ?? 0)));

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "image-generation-toolkit",
+  "name": "imagegen-toolkit",
   "version": "0.1.0",
   "private": true,
   "license": "Apache-2.0",

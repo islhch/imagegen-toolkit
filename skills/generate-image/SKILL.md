@@ -10,7 +10,7 @@ when_to_use: >-
 
 # Image Generation Skill
 
-Generates or edits images for the current project (website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, infographics, animated GIFs, composited scenes) through the `generate_image` tool of the `image-generation` plugin. The plugin calls an OpenAI-compatible relay and saves the result into the workspace.
+Generates or edits images for the current project (website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, infographics, animated GIFs, composited scenes) through the `generate_image` tool of the `imagegen-toolkit` plugin. The plugin calls an OpenAI-compatible relay and saves the result into the workspace.
 
 ## Top-level modes and rules
 

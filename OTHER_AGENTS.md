@@ -19,7 +19,7 @@ The [`.zcode-plugin/plugin.json`](.zcode-plugin/plugin.json) manifest, the `agen
 
 ## Register the MCP server
 
-Use an absolute path to this repository in `args`; replace `<path-to-image-generation>` below. On Windows, forward slashes work in JSON (`D:/Code/image-generation`).
+Use an absolute path to this repository in `args`; replace `<path-to-imagegen-toolkit>` below. On Windows, forward slashes work in JSON (`D:/Code/imagegen-toolkit`).
 
 ### Claude Code
 
@@ -31,7 +31,7 @@ Project `.mcp.json`:
     "image_generation": {
       "type": "stdio",
       "command": "node",
-      "args": ["<path-to-image-generation>/mcp/server.mjs"]
+      "args": ["<path-to-imagegen-toolkit>/mcp/server.mjs"]
     }
   }
 }
@@ -50,7 +50,7 @@ Claude Code sets `CLAUDE_PROJECT_DIR`, which the server uses as the workspace. I
 ```toml
 [mcp_servers.image_generation]
 command = "node"
-args = ["<path-to-image-generation>/mcp/server.mjs"]
+args = ["<path-to-imagegen-toolkit>/mcp/server.mjs"]
 
 [mcp_servers.image_generation.env]
 ZCODE_PROJECT_DIR = "<path-to-project>"
@@ -63,7 +63,7 @@ ZCODE_PROJECT_DIR = "<path-to-project>"
   "mcpServers": {
     "image_generation": {
       "command": "node",
-      "args": ["<path-to-image-generation>/mcp/server.mjs"],
+      "args": ["<path-to-imagegen-toolkit>/mcp/server.mjs"],
       "env": { "ZCODE_PROJECT_DIR": "<path-to-project>" }
     }
   }
@@ -76,7 +76,7 @@ The server speaks line-delimited JSON-RPC over stdin/stdout. Configure:
 
 ```text
 command: node
-args:    ["<path-to-image-generation>/mcp/server.mjs"]
+args:    ["<path-to-imagegen-toolkit>/mcp/server.mjs"]
 env:     ZCODE_PROJECT_DIR=<path-to-project>   (or launch with cwd = project root)
 ```
 
