@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Syntax check
+        run: |
+          set -euo pipefail
+          node --check mcp/server.mjs
+          node --check setup.mjs
+
+      - name: Validate JSON and skill frontmatter
+        run: |
+          set -euo pipefail
+          node -e '
+          const fs = require("fs");
+          for (const file of [".zcode-plugin/plugin.json", "package.json"]) {
+            JSON.parse(fs.readFileSync(file, "utf8"));
+          }
+          const text = fs.readFileSync("skills/generate-image/SKILL.md", "utf8");
+          if (!text.startsWith("---\n")) throw new Error("SKILL.md is missing frontmatter");
+          const frontmatter = text.split("---")[1];
+          if (!/^name:\s*generate-image\s*$/m.test(frontmatter)) throw new Error("SKILL.md is missing name");
+          const description = frontmatter.match(/^description:\s*"?([\s\S]*?)"?\s*$/m);
+          if (!description) throw new Error("SKILL.md is missing description");
+          if (description[1].length > 1024) throw new Error("SKILL.md description exceeds 1024 characters");
+          console.log("JSON and skill frontmatter OK");
+          '
+
+      - name: Check relative Markdown links
+        run: |
+          set -euo pipefail
+          node -e '
+          const fs = require("fs");
+          const path = require("path");
+          for (const file of ["README.md", "README_CN.md", "OTHER_AGENTS.md", "CONTRIBUTING.md"]) {
+            const text = fs.readFileSync(file, "utf8");
+            for (const match of text.matchAll(/\]\(([^)]+)\)/g)) {
+              const link = match[1];
+              if (/^(https?:|mailto:|#)/.test(link)) continue;
+              const target = link.split("#")[0];
+              if (!target) continue;
+              if (!fs.existsSync(path.resolve(path.dirname(file), target))) {
+                throw new Error(`${file}: broken link ${link}`);
+              }
+            }
+          }
+          console.log("Markdown links OK");
+          '
+
+      - name: MCP handshake smoke test
+        run: |
+          set -euo pipefail
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+            | IMAGE_GENERATION_PROXY=off node mcp/server.mjs > /tmp/mcp-smoke.jsonl
+          node -e '
+          const fs = require("fs");
+          const plugin = JSON.parse(fs.readFileSync(".zcode-plugin/plugin.json", "utf8"));
+          const responses = fs.readFileSync("/tmp/mcp-smoke.jsonl", "utf8").trim().split("\n").map(JSON.parse);
+          if (responses.length !== 2) throw new Error("expected 2 MCP responses");
+          if (responses[0].result.serverInfo.version !== plugin.version) throw new Error("MCP server version mismatch");
+          const tool = responses[1].result.tools?.[0];
+          if (!tool || tool.name !== "generate_image") throw new Error("generate_image tool not listed");
+          for (const key of ["prompt", "model", "reference_image", "output_path", "n", "size", "quality", "complexity", "background", "output_format", "frame_count", "frame_duration_ms", "input_fidelity", "moderation"]) {
+            if (!tool.inputSchema.properties[key]) throw new Error(`missing parameter: ${key}`);
+          }
+          console.log("MCP handshake OK");
+          '

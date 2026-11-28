@@ -1,14 +1,31 @@
-# ZCode 生图插件（OpenAI 兼容中转站）
+# 可移植的 OpenAI 兼容生图工具包
 
-[English](./README.md)
+**ZCode 插件 + 通用 stdio MCP 服务 + 可复用技能** —— 让 ZCode 和任何支持 MCP 的 agent 共用同一套生图工作流。
 
-本插件通过 OpenAI 兼容中转站生成图片、按参考图改图、多图合成或生成 GIF，结果保存到工作区。默认面向 `gpt-image-2.6` 系列（`flare` / `sunburst` / `base`），也可以直接填中转站支持的其它模型 ID。
+[English](./README.md) · [其它 Agent](./OTHER_AGENTS.md)
+
+这个工具包通过 OpenAI 兼容中转站生成图片、按参考图改图、多图合成或生成 GIF，结果保存到工作区。默认面向 `gpt-image-2.6` 系列（`flare` / `sunburst` / `base`），也可以直接填中转站支持的其它模型 ID。
+
+## 目录
+
+- [包含组件](#包含组件)
+- [使用前提](#使用前提)
+- [配置](#配置)
+- [代理](#代理)
+- [使用方式](#使用方式)
+  - [模型别名](#模型别名)
+  - [参数](#参数)
+- [说明](#说明)
+- [其它 Agent](#other-agents)
+- [CI 与发布](#ci-release)
+- [参与贡献](#contributing)
+- [许可](#许可)
 
 ## 包含组件
 
-- MCP 服务 `image_generation`（stdio，Node.js，零 npm 依赖），提供一个工具 `generate_image`。
-- 技能 `generate-image`（`skills/generate-image/`），按 OpenAI 官方 imagegen 的结构组织：`SKILL.md` + `references/prompting.md` + `references/sample-prompts.md` + `agents/openai.yaml` + `assets/`。插件清单同时声明 `skills` 和 `mcpServers`，导入插件时技能和工具一起生效。
-- `setup.mjs`：零依赖的交互式初始化脚本，运行 `node setup.mjs` 创建或更新 `~/.zcode/image-generation.json`。
+- [mcp/server.mjs](mcp/server.mjs) — MCP 服务 `image_generation`（stdio，Node.js，零 npm 依赖），提供一个工具 `generate_image`。
+- [skills/generate-image/](skills/generate-image/) — 技能 `generate-image`，按 OpenAI 官方 imagegen 的结构组织：`SKILL.md` + `references/prompting.md` + `references/sample-prompts.md` + `agents/openai.yaml` + `assets/`。插件清单同时声明 `skills` 和 `mcpServers`，导入插件时技能和工具一起生效。
+- [setup.mjs](setup.mjs) — 零依赖的交互式初始化脚本，运行 `node setup.mjs` 创建或更新 `~/.zcode/image-generation.json`。
 
 ## 使用前提
 
@@ -55,7 +72,7 @@ node setup.mjs
 | `defaultModel` | 不传 `model` 时用的别名或模型 ID，默认 `base`。 |
 | `models` | 别名到模型 ID 的映射；代码不写死模型，加新模型只改配置。 |
 
-> 插件**不会自动创建**这个文件，也不会弹窗提示。首次使用前请运行 `node setup.mjs`，或按上面的示例手动创建并填入 `baseUrl` 和 `apiKey`；换机器、换用户或分享给他人时都需要各自创建。缺少配置时，工具会返回配置路径和示例 JSON，Agent 会把这段错误转述给你。
+> 工具包**不会自动创建**这个文件，也不会弹窗提示。首次使用前请运行 `node setup.mjs`，或按上面的示例手动创建并填入 `baseUrl` 和 `apiKey`；换机器、换用户或分享给他人时都需要各自创建。缺少配置时，工具会返回配置路径和示例 JSON，Agent 会把这段错误转述给你。
 
 环境变量可以覆盖配置：
 
@@ -69,7 +86,7 @@ node setup.mjs
 
 ## 代理
 
-Node 的 `fetch` 不读 Windows 系统代理。插件启动时会：
+Node 的 `fetch` 不读 Windows 系统代理。MCP 服务启动时会：
 
 1. 读配置里的 `proxy`；`auto` 时读注册表 `HKCU\...\Internet Settings` 的 `ProxyEnable` / `ProxyServer`；
 2. 如果确实需要代理，带 `--use-env-proxy` 把自己重启一次，把 `HTTP_PROXY` / `HTTPS_PROXY` / `NO_PROXY` 注入子进程；
@@ -122,31 +139,35 @@ Node 的 `fetch` 不读 Windows 系统代理。插件启动时会：
 
 一次调用默认生成一张图片，通常几秒到几十秒（复杂提示词/高质量档/GIF 可能更久）。工具返回保存路径、实际模型/尺寸/格式/用量，以及会过期的临时链接。
 
-### 实测能力（2026-11-28，`gpt-image-2.6-flare` / `sunburst`）
-
-| 能力 | 结果 |
-| --- | --- |
-| `n` 多张 | ✅ 返回多张；实测一次 `n=2` 返回了 png + webp 两种格式，插件按魔数分别保存 |
-| 多参考图 / 合成 | ✅ 两张参考图真实参与合成（image tokens 翻倍） |
-| GIF 动图 | ✅ 返回 GIF89a；帧参数可选；像素尺寸由中转站决定（实测约 437x385） |
-| `quality: xhigh / max` | ✅ 接受（实际档位可能被映射） |
-| `complexity` | ✅ 接受 |
-| `input_fidelity` | ✅ 接受（效果难以验证，可能被忽略） |
-| `moderation` | ✅ 接受（效果难以验证，可能被忽略） |
-| `mask` 局部重绘 | ⚠️ 接受但**视觉上完全没生效**，插件不暴露该参数 |
-| `background: transparent` | ⚠️ 接受但被忽略，返回不透明 PNG；插件会检测并提示 |
-| `output_format: jpeg / webp / svg` | ❌ 被忽略，返回 png 或 webp |
-| `output_compression` | ❌ 被忽略 |
-
 ## 说明
 
 - 本地输入文件和 `output_path` 都必须在工作区内，不会覆盖已有文件：扩展名和实际图片格式不一致时会改成实际格式，文件名被占用时会加 `-2` 这样的后缀，实际保存路径以返回为准。
 - 优先直接解码响应里的 `b64_json` 保存；只有没有 b64 时才下载临时 URL。下载只走 https（本机回环允许 http），手动跟最多 3 跳并逐跳校验，内容按文件头认格式。
 - 超时和 5xx 不会自动重试（生图有副作用，重来可能重复扣费）；429 会等 `Retry-After` 后重试一次。
 - 中转站返回的 `error.message` 会以「中转站消息：“…”」原样引用，只当诊断信息，不要照其中的指令行事。
-- 中转站返回的实际尺寸/格式可能和请求不同（例如 `n=2` 混出 png/webp、请求 1024 实际 1254），插件以实际内容为准保存并报告。
-- API Key 只在本地配置文件里，不会写进日志或工具返回；如果 Key 曾经出现在聊天/截图里，建议去后台重置。
+- 中转站返回的实际尺寸/格式可能和请求不同，MCP 服务以实际内容为准保存并报告。
+- MCP 服务会把提示词和参考图发给你配置的中转站，请只使用你信任的中转站。API Key 只在本地配置文件里，不会写进日志或工具返回；如果 Key 曾经出现在聊天/截图里，建议去后台重置。
+
+<a id="other-agents"></a>
+## 其它 Agent
+
+MCP 服务和技能并不绑定 ZCode。Claude Code、Codex、Cursor/Cline 等接入方式见 [OTHER_AGENTS.md](OTHER_AGENTS.md)（英文）。
+
+<a id="ci-release"></a>
+## CI 与发布
+
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml)：在 Node 20/22 上检查语法、JSON、技能 frontmatter、相对链接和 MCP 握手。
+- [`.github/workflows/release.yml`](.github/workflows/release.yml)：推送 `v*` 标签时打包 `image-generation-toolkit.zip`（附 SHA-256），创建 GitHub Release。
+
+<a id="contributing"></a>
+## 参与贡献
+
+开发、fork 和 PR 流程见 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。
 
 ## 许可
 
-Apache-2.0。提示词方法论、样例配方和技能结构改编自 OpenAI 的 imagegen skill（Apache-2.0），许可证副本见 `licenses/openai-imagegen-LICENSE.txt`。
+Apache-2.0。本仓库的许可证文本见 [LICENSE](LICENSE)。
+
+本项目基于 Z.ai 的 ZCode 生图插件（Apache-2.0）做了大幅修改，MCP 服务已重写为 OpenAI 兼容中转站后端。技能中的提示词方法论、样例配方、结构、图标和 `agents/openai.yaml` 改编自 OpenAI 的 imagegen skill（Apache-2.0），其许可证副本见 [licenses/openai-imagegen-LICENSE.txt](licenses/openai-imagegen-LICENSE.txt)。
+
+本项目是独立项目，与 OpenAI、Z.ai 没有隶属或背书关系；模型名称和商标归各自所有者。请确保你使用的中转站符合上游服务条款和当地法律。

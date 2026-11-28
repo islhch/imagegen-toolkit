@@ -1,4 +1,5 @@
 // ZCode 生图插件 MCP 服务（stdio，零依赖）—— OpenAI 兼容中转站后端。
+// 基于 Z.ai 的 ZCode 生图插件（Apache-2.0）改写：官方链路已整体替换为 OpenAI 兼容中转站后端。
 //
 // 链路：宿主拉起本进程 → 读本地配置（默认 ~/.zcode/image-generation.json）→ 需要代理时
 // 用 `--use-env-proxy` 自重启（Node 的 fetch 不读 Windows 系统代理）→ 调

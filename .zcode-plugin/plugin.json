@@ -7,7 +7,7 @@
     "zh-CN": "通过 OpenAI 兼容中转站生图、改图、多图合成或生成 GIF（支持 gpt-image-2.6 系列），结果保存到工作区。"
   },
   "author": {
-    "name": "lihuichao",
+    "name": "huichao.li",
     "email": "islhch@163.com"
   },
   "license": "Apache-2.0",

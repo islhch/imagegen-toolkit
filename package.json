@@ -1,10 +1,11 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@zcode/image-generation-plugin",
+  "name": "image-generation-toolkit",
   "version": "0.1.0",
   "private": true,
   "license": "Apache-2.0",
-  "description": "Image generation MCP server backed by an OpenAI-compatible relay.",
+  "description": "Portable OpenAI-compatible image generation toolkit: ZCode plugin, generic stdio MCP server, and reusable skill.",
+  "keywords": ["image-generation", "mcp", "openai-compatible", "zcode-plugin", "agent-skill"],
   "engines": {
     "node": ">=20"
   }

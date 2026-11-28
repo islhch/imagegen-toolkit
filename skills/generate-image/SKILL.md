@@ -299,4 +299,4 @@ If the tool fails, report the error and stop. Do not substitute a hand-drawn SVG
 - `references/prompting.md` — prompting principles shared by all requests.
 - `references/sample-prompts.md` — copy/paste prompt recipes by use case and asset type.
 
-Prompting guidance is adapted from OpenAI's imagegen skill (Apache-2.0); see `../../licenses/openai-imagegen-LICENSE.txt`.
+Prompting guidance, sample recipes, structure, icons, and agents/openai.yaml are adapted from OpenAI's imagegen skill (Apache-2.0); see `../../licenses/openai-imagegen-LICENSE.txt`.
