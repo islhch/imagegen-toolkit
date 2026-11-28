@@ -9,6 +9,7 @@
 ## 目录
 
 - [包含组件](#包含组件)
+- [在 ZCode 中安装](#在-zcode-中安装)
 - [使用前提](#使用前提)
 - [配置](#配置)
 - [代理](#代理)
@@ -26,6 +27,15 @@
 - [mcp/server.mjs](mcp/server.mjs) — MCP 服务 `image_generation`（stdio，Node.js，零 npm 依赖），提供一个工具 `generate_image`。
 - [skills/generate-image/](skills/generate-image/) — 技能 `generate-image`，按 OpenAI 官方 imagegen 的结构组织：`SKILL.md` + `references/prompting.md` + `references/sample-prompts.md` + `agents/openai.yaml` + `assets/`。插件清单同时声明 `skills` 和 `mcpServers`，导入插件时技能和工具一起生效。
 - [setup.mjs](setup.mjs) — 零依赖的交互式初始化脚本，运行 `node setup.mjs` 创建或更新 `~/.zcode/image-generation.json`。
+
+## 在 ZCode 中安装
+
+本仓库同时是一个 ZCode 插件市场，无需克隆代码，直接用仓库地址安装：
+
+1. 打开 **插件市场 → 添加 → 添加插件市场**。
+2. 粘贴 `https://github.com/islhch/imagegen-toolkit`，核实来源后确认添加。
+3. 在 **个人** 页找到 **imagegen-toolkit** 市场，安装 **Imagegen 工具包** 插件；之后可在 **设置 → 插件** 中管理。
+4. 安装或更新后新建会话，再按 [使用前提](#使用前提) 和 [配置](#配置) 完成设置。
 
 ## 使用前提
 

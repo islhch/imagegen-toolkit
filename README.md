@@ -9,6 +9,7 @@ The toolkit generates images, edits one or more reference images, composites the
 ## Contents
 
 - [Components](#components)
+- [Install in ZCode](#install-in-zcode)
 - [Requirements](#requirements)
 - [Configuration](#configuration)
 - [Proxy](#proxy)
@@ -26,6 +27,15 @@ The toolkit generates images, edits one or more reference images, composites the
 - [mcp/server.mjs](mcp/server.mjs) — the MCP server `image_generation` (stdio, Node.js, no npm dependencies) with one tool, `generate_image`.
 - [skills/generate-image/](skills/generate-image/) — the `generate-image` skill, organized like OpenAI's official imagegen skill: `SKILL.md` + `references/prompting.md` + `references/sample-prompts.md` + `agents/openai.yaml` + `assets/`. The plugin manifest declares both `skills` and `mcpServers`, so importing the plugin loads the skill and the tool together.
 - [setup.mjs](setup.mjs) — a zero-dependency interactive initializer; run `node setup.mjs` to create or update `~/.zcode/image-generation.json`.
+
+## Install in ZCode
+
+This repository is also a ZCode plugin marketplace, so you can install the plugin without cloning anything:
+
+1. Open **Plugin Marketplace → Add → Add Plugin Marketplace**.
+2. Paste `https://github.com/islhch/imagegen-toolkit` and add it after reviewing the source.
+3. Open **Personal**, find the **imagegen-toolkit** marketplace, and install the **Imagegen Toolkit** plugin. Later you can manage it under **Settings → Plugins**.
+4. Start a new session after installing or updating, then follow [Requirements](#requirements) and [Configuration](#configuration).
 
 ## Requirements
 
