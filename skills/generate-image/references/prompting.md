@@ -69,7 +69,8 @@ Do not add:
 - Label each image by index and role (`Image 1: edit target`, `Image 2: style reference`).
 - If the user provides images for style, composition, or mood guidance and does not ask to modify them, treat the request as generation with references.
 - If the user asks to preserve an existing image while changing specific parts, treat the request as an edit.
-- Only one reference image is supported per call. For multi-image compositing, describe the interaction and choose the most important input, or edit in passes.
+- This plugin accepts up to 16 reference images in one call (png / jpeg / webp, ≤ 50 MiB each, ≤ 100 MiB total). Pass them in the order you describe them; they are uploaded as Image 1, Image 2, ….
+- For multi-image compositing, use a single call with all reference images and label each one's role; do not split a composite into several passes unless an input exceeds the limits above.
 - For compositing, describe how the images interact (`place the subject from Image 2 into Image 1`).
 
 ## Iterate deliberately
