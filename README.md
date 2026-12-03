@@ -1,15 +1,15 @@
 # 可移植的 OpenAI 兼容生图工具包
 
-**ZCode 插件 + 通用 stdio MCP 服务 + 可复用技能** —— 让 ZCode 和任何支持 MCP 的 agent 共用同一套生图工作流。
+**让任何支持 MCP 的 Agent 具备 GPT 级生图能力** —— 通用 stdio MCP 服务 + 可复用技能，也可以作为 ZCode 插件一键安装。
 
 [其它 Agent](./OTHER_AGENTS.md)
 
-这个工具包通过 OpenAI 兼容中转站生成图片、按参考图改图、多图合成或生成 GIF，结果保存到工作区。默认面向 `gpt-image-2.6` 系列（`flare` / `sunburst` / `base`），也可以直接填中转站支持的其它模型 ID。
+支持生图、改图、多图合成与 GIF，经 OpenAI 兼容中转站调用，结果保存到工作区。默认面向 `gpt-image-2.6` 系列（`flare` / `sunburst` / `base`），也可以直接填中转站支持的其它模型 ID。
 
 ## 目录
 
 - [包含组件](#包含组件)
-- [在 ZCode 中安装](#在-zcode-中安装)
+- [安装](#安装)
 - [使用前提](#使用前提)
 - [配置](#配置)
 - [代理](#代理)
@@ -28,7 +28,7 @@
 - [skills/generate-image/](skills/generate-image/) — 技能 `generate-image`，按 OpenAI 官方 imagegen 的结构组织：`SKILL.md` + `references/prompting.md` + `references/sample-prompts.md` + `agents/openai.yaml` + `assets/`。插件清单同时声明 `skills` 和 `mcpServers`，导入插件时技能和工具一起生效。
 - [setup.mjs](setup.mjs) — 零依赖的交互式初始化脚本，运行 `node setup.mjs` 创建或更新 `~/.zcode/image-generation.json`。
 
-## 在 ZCode 中安装
+## 安装
 
 本仓库同时是一个 ZCode 插件市场，无需克隆代码，直接用仓库地址安装：
 
@@ -37,7 +37,7 @@
 3. 在 **个人** 页找到 **imagegen-toolkit** 市场，安装 **Imagegen 工具包** 插件；之后可在 **设置 → 插件** 中管理。
 4. 安装或更新后新建会话，再按 [使用前提](#使用前提) 和 [配置](#配置) 完成设置。
 
-**不用 ZCode？** MCP 服务和技能并不绑定 ZCode，Claude Code、Codex、Cursor / Cline 等客户端也能用。各客户端的 MCP 注册方式、技能复制位置和共享配置，见 [OTHER_AGENTS.md](OTHER_AGENTS.md)。
+**其它Agent：** MCP 服务和技能并不绑定 ZCode，Claude Code、Codex、Cursor等客户端也能用。各客户端的 MCP 注册方式、技能复制位置和共享配置，见 [OTHER_AGENTS.md](OTHER_AGENTS.md)。
 
 ## 使用前提
 
