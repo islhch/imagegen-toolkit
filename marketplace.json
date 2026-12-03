@@ -4,7 +4,7 @@
     {
       "name": "imagegen-toolkit",
       "source": "./",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Generate, edit, composite, or animate images through an OpenAI-compatible relay (gpt-image-2.6 family) and save the result into the workspace.",
       "displayName": "Imagegen Toolkit",
       "displayName_i18n": {
