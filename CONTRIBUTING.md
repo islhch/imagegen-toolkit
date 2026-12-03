@@ -63,7 +63,7 @@ This writes `~/.zcode/image-generation.json`. **Never commit that file.** Genera
 - Do not bump `package.json`, `.zcode-plugin/plugin.json`, or `SERVER_VERSION` in a PR; releases and tags are handled by the maintainer.
 - Preserve the security model: workspace-only paths, no overwrite, size limits, https-only downloads with checked redirects, key redaction, and untrusted relay text being folded and quoted.
 - Keep parameter descriptions in `mcp/server.mjs` and the parameter tables in the READMEs in sync.
-- Update the relevant docs when behavior or parameters change: [README.md](README.md), [README_CN.md](README_CN.md), [OTHER_AGENTS.md](OTHER_AGENTS.md), and the skill references.
+- Update the relevant docs when behavior or parameters change: [README.md](README.md), [OTHER_AGENTS.md](OTHER_AGENTS.md), and the skill references.
 
 ## Commit messages
 

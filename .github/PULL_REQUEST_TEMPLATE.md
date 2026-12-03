@@ -19,8 +19,8 @@
 - [ ] JSON / skill frontmatter / relative links checks pass
 - [ ] MCP handshake smoke test passes
 - [ ] No secrets, local config, or generated images in the diff
-- [ ] Version remains 0.1.0
-- [ ] Docs updated (README / README_CN / OTHER_AGENTS / skill references) when needed
+- [ ] Version bump left to the maintainer
+- [ ] Docs updated (README / OTHER_AGENTS / skill references) when needed
 
 ## Breaking changes
 

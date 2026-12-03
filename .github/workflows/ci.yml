@@ -53,7 +53,7 @@ jobs:
           node -e '
           const fs = require("fs");
           const path = require("path");
-          for (const file of ["README.md", "README_CN.md", "OTHER_AGENTS.md", "CONTRIBUTING.md"]) {
+          for (const file of ["README.md", "OTHER_AGENTS.md", "CONTRIBUTING.md"]) {
             const text = fs.readFileSync(file, "utf8");
             for (const match of text.matchAll(/\]\(([^)]+)\)/g)) {
               const link = match[1];
