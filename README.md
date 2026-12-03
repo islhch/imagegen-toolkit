@@ -37,6 +37,8 @@
 3. 在 **个人** 页找到 **imagegen-toolkit** 市场，安装 **Imagegen 工具包** 插件；之后可在 **设置 → 插件** 中管理。
 4. 安装或更新后新建会话，再按 [使用前提](#使用前提) 和 [配置](#配置) 完成设置。
 
+**不用 ZCode？** MCP 服务和技能并不绑定 ZCode，Claude Code、Codex、Cursor / Cline 等客户端也能用。各客户端的 MCP 注册方式、技能复制位置和共享配置，见 [OTHER_AGENTS.md](OTHER_AGENTS.md)。
+
 ## 使用前提
 
 - 一个 OpenAI 兼容中转站的 `baseUrl` 和 `apiKey`，至少支持：
