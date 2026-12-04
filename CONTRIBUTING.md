@@ -54,7 +54,7 @@ For a live image-generation test you need a relay key:
 node setup.mjs
 ```
 
-This writes `~/.zcode/image-generation.json`. **Never commit that file.** Generated images go to `generated-images/`, which is gitignored.
+This writes `~/.agents/image-generation.json`. **Never commit that file.** Generated images go to `generated-images/`, which is gitignored.
 
 ## Coding guidelines
 

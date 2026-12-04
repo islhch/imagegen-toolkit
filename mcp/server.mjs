@@ -1,7 +1,7 @@
 // ZCode 生图插件 MCP 服务（stdio，零依赖）—— OpenAI 兼容中转站后端。
 // 基于 Z.ai 的 ZCode 生图插件（Apache-2.0）改写：官方链路已整体替换为 OpenAI 兼容中转站后端。
 //
-// 链路：宿主拉起本进程 → 读本地配置（默认 ~/.zcode/image-generation.json）→ 需要代理时
+// 链路：宿主拉起本进程 → 读本地配置（默认 ~/.agents/image-generation.json）→ 需要代理时
 // 用 `--use-env-proxy` 自重启（Node 的 fetch 不读 Windows 系统代理）→ 调
 // `${baseUrl}/v1/images/generations` 或 `/v1/images/edits` → 解码 b64_json（没有时下载临时 URL）
 // → 按魔数认格式写入工作区。
@@ -10,7 +10,7 @@
 // 安全边界：用户路径按真实路径限制在工作区内；中转站文本折叠后加引号；下载只走 https 并逐跳校验；
 // 服务端原文或图片地址若意外包含 Key，会被替换成 [REDACTED] 或直接省略。
 import { execFileSync, spawn } from "node:child_process";
-import { readFileSync, realpathSync, statSync } from "node:fs";
+import { mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { lstat, mkdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -18,7 +18,7 @@ import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const SERVER_NAME = "imagegen-toolkit";
-const SERVER_VERSION = "0.1.2";
+const SERVER_VERSION = "0.2.0";
 const TOOL_NAME = "generate_image";
 
 const CONFIG_PATH_ENV = "IMAGE_GENERATION_CONFIG";
@@ -28,7 +28,8 @@ const PROXY_ENV = "IMAGE_GENERATION_PROXY";
 // 自重启标记：子进程已经带 --use-env-proxy，不能再重启一次。
 const PROXY_READY_ENV = "IMAGE_GENERATION_PROXY_READY";
 
-const DEFAULT_CONFIG_PATH = join(homedir(), ".zcode", "image-generation.json");
+// 跨 agent 共用的配置位置：多个客户端读同一份文件，不用重复配置。
+const DEFAULT_CONFIG_PATH = join(homedir(), ".agents", "image-generation.json");
 const DEFAULT_MODEL_ALIAS = "base";
 // 中转站提供的三个常用模型。用户可以在配置里改别名或加别的模型 ID，代码不写死。
 const DEFAULT_MODELS = Object.freeze({
@@ -214,23 +215,36 @@ const CONFIG_EXAMPLE = `{
 /**
  * 读配置。bootstrapProxy 需要同步读（启动阶段决定要不要自重启），所以这里用同步 IO；
  * 每次调用工具都重新读，改了模型/Key 不用重启（proxy 除外，它只在启动时生效）。
+ * 默认路径不存在且 required 时创建一个空白模板并提示用户填写。
  */
 function readConfigSync({ required = true } = {}) {
   const path = configPath();
-  let info;
-  try {
-    info = statSync(path);
-  } catch (error) {
-    if (error?.code !== "ENOENT") throw new ToolError(`配置文件无法读取：${path}`);
-    if (!required) return undefined;
+  const info = statOrUndefined(path);
+  if (!info) {
     // 没有配置文件时也允许纯环境变量运行（测试/CI 方便），但两个都要给。
     if (process.env[BASE_URL_ENV]?.trim() && process.env[API_KEY_ENV]?.trim()) {
       return normalizeConfig({}, path);
     }
+    if (!required) return undefined;
+    const created = createConfigTemplate(path);
     throw new ToolError(
-      `没有找到配置文件：${path}\n插件不会自动创建它，请手动创建并填入 baseUrl / apiKey，例如：\n${CONFIG_EXAMPLE}`,
+      `${created ? `已创建配置文件模板：${path}` : `没有找到配置文件：${path}`}\n` +
+        `请填入 baseUrl 和 apiKey，或设置环境变量 ${BASE_URL_ENV} / ${API_KEY_ENV}。示例：\n${CONFIG_EXAMPLE}`,
     );
   }
+  return readConfigFile(path, info);
+}
+
+function statOrUndefined(path) {
+  try {
+    return statSync(path);
+  } catch (error) {
+    if (error?.code === "ENOENT") return undefined;
+    throw new ToolError(`配置文件无法读取：${path}`);
+  }
+}
+
+function readConfigFile(path, info) {
   // 目录、管道、设备读起来会卡住或报怪错；配置文件只该是一个小的普通文件。
   if (!info.isFile()) throw new ToolError(`配置文件必须是普通文件：${path}`);
   if (info.size > 1024 * 1024) throw new ToolError(`配置文件过大（超过 1 MiB）：${path}`);
@@ -252,13 +266,36 @@ function readConfigSync({ required = true } = {}) {
   return normalizeConfig(data, path);
 }
 
+/** 首次使用时创建空白模板（不覆盖已有文件）；失败不抛，由调用方决定提示方式。 */
+function createConfigTemplate(path) {
+  try {
+    mkdirSync(dirname(path), { recursive: true });
+    const template = {
+      baseUrl: "",
+      apiKey: "",
+      proxy: "auto",
+      defaultModel: DEFAULT_MODEL_ALIAS,
+      models: { ...DEFAULT_MODELS },
+    };
+    writeFileSync(path, `${JSON.stringify(template, null, 2)}\n`, { flag: "wx", mode: 0o600 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function normalizeConfig(data, path) {
-  const rawBaseUrl = data.baseUrl ?? process.env[BASE_URL_ENV] ?? "";
-  if (typeof rawBaseUrl !== "string") throw new ToolError("配置里的 baseUrl 必须是字符串。");
-  const rawApiKey = data.apiKey ?? process.env[API_KEY_ENV] ?? "";
-  if (typeof rawApiKey !== "string") throw new ToolError("配置里的 apiKey 必须是字符串。");
-  const baseUrl = normalizeBaseUrl(rawBaseUrl.trim());
-  const apiKey = normalizeApiKey(rawApiKey.trim());
+  if (data.baseUrl !== undefined && typeof data.baseUrl !== "string") {
+    throw new ToolError("配置里的 baseUrl 必须是字符串。");
+  }
+  if (data.apiKey !== undefined && typeof data.apiKey !== "string") {
+    throw new ToolError("配置里的 apiKey 必须是字符串。");
+  }
+  // 配置文件里没填时回落到环境变量，方便模板留空、靠环境变量运行。
+  const rawBaseUrl = (data.baseUrl ?? "").trim() || process.env[BASE_URL_ENV]?.trim() || "";
+  const rawApiKey = (data.apiKey ?? "").trim() || process.env[API_KEY_ENV]?.trim() || "";
+  const baseUrl = normalizeBaseUrl(rawBaseUrl, path);
+  const apiKey = normalizeApiKey(rawApiKey, path);
   let proxy = "auto";
   if (typeof data.proxy === "string" && data.proxy.trim()) proxy = data.proxy.trim();
   else if (data.proxy === false) proxy = "off";
@@ -298,8 +335,12 @@ function isModelId(value) {
  * 中转站地址：只接受 https（本机回环允许 http，供自测），不能带账号密码、查询串或锚点。
  * 没写 /v1 时自动补上；写了 /api/v1 这种前缀就原样保留。
  */
-function normalizeBaseUrl(raw) {
-  if (!raw) throw new ToolError(`配置里缺少 baseUrl。示例：\n${CONFIG_EXAMPLE}`);
+function normalizeBaseUrl(raw, path) {
+  if (!raw) {
+    throw new ToolError(
+      `配置里还没有填 baseUrl：${path}\n请填入 baseUrl 和 apiKey，或设置环境变量 ${BASE_URL_ENV} / ${API_KEY_ENV}。示例：\n${CONFIG_EXAMPLE}`,
+    );
+  }
   let url;
   try {
     url = new URL(raw);
@@ -315,8 +356,12 @@ function normalizeBaseUrl(raw) {
   return `${url.origin}${/\/v1$/.test(pathname) ? pathname : `${pathname}/v1`}`;
 }
 
-function normalizeApiKey(raw) {
-  if (!raw) throw new ToolError(`配置里缺少 apiKey。示例：\n${CONFIG_EXAMPLE}`);
+function normalizeApiKey(raw, path) {
+  if (!raw) {
+    throw new ToolError(
+      `配置里还没有填 apiKey：${path}\n请填入 baseUrl 和 apiKey，或设置环境变量 ${BASE_URL_ENV} / ${API_KEY_ENV}。`,
+    );
+  }
   // 头里放不下空白/控制字符；也不把 Key 原文拼进错误信息。
   if (/[\s\p{Cc}]/u.test(raw) || raw.length > 512) throw new ToolError("apiKey 格式不合法（不能包含空白或控制字符）。");
   return raw;

@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write # npm publish --provenance 需要 OIDC
 
 jobs:
   release:
@@ -13,12 +14,39 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Verify tag matches package version
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "tag ${GITHUB_REF_NAME} does not match package.json version ${version}" >&2
+            exit 1
+          fi
+
+      - name: Publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          if npm view "imagegen-toolkit@${version}" version >/dev/null 2>&1; then
+            echo "imagegen-toolkit@${version} is already published; skipping"
+          else
+            npm publish --provenance --access public
+          fi
+
       - name: Package plugin
         run: |
           set -euo pipefail
           zip -r imagegen-toolkit.zip \
-            .zcode-plugin mcp skills licenses package.json README.md \
-            OTHER_AGENTS.md setup.mjs LICENSE
+            .zcode-plugin .claude-plugin .codex-plugin .cursor-plugin .agents \
+            bin mcp skills licenses package.json marketplace.json mcp.json \
+            README.md OTHER_AGENTS.md setup.mjs LICENSE
           sha256sum imagegen-toolkit.zip > imagegen-toolkit.zip.sha256
           unzip -l imagegen-toolkit.zip
 

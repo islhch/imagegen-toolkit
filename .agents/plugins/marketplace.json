@@ -1,0 +1,17 @@
+{
+  "name": "imagegen-toolkit",
+  "interface": {
+    "displayName": "Imagegen Toolkit"
+  },
+  "plugins": [
+    {
+      "name": "imagegen-toolkit",
+      "source": {
+        "source": "npm",
+        "package": "imagegen-toolkit",
+        "version": "0.2.0"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

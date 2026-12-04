@@ -28,15 +28,53 @@ jobs:
           set -euo pipefail
           node --check mcp/server.mjs
           node --check setup.mjs
+          node --check bin/imagegen-toolkit.mjs
 
-      - name: Validate JSON and skill frontmatter
+      - name: Validate JSON, manifests and skill frontmatter
         run: |
           set -euo pipefail
           node -e '
           const fs = require("fs");
-          for (const file of [".zcode-plugin/plugin.json", "package.json"]) {
-            JSON.parse(fs.readFileSync(file, "utf8"));
+          const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
+
+          const manifests = [
+            "package.json",
+            ".zcode-plugin/plugin.json",
+            ".claude-plugin/plugin.json",
+            ".codex-plugin/plugin.json",
+            ".cursor-plugin/plugin.json",
+          ];
+          const marketplaces = [
+            "marketplace.json",
+            ".claude-plugin/marketplace.json",
+            ".agents/plugins/marketplace.json",
+          ];
+          const mcpFiles = [".codex-plugin/mcp.json", "mcp.json"];
+
+          const parsed = {};
+          for (const file of [...manifests, ...marketplaces, ...mcpFiles]) parsed[file] = read(file);
+
+          const version = parsed["package.json"].version;
+          for (const file of manifests) {
+            if (parsed[file].version !== version) {
+              throw new Error(`${file}: version ${parsed[file].version} != ${version}`);
+            }
           }
+          for (const file of marketplaces) {
+            const entry = parsed[file].plugins?.[0];
+            if (!entry) throw new Error(`${file}: no plugin entry`);
+            const declared = entry.version ?? entry.source?.version;
+            if (declared !== undefined && declared !== version) {
+              throw new Error(`${file}: version ${declared} != ${version}`);
+            }
+          }
+          for (const file of mcpFiles) {
+            if (!parsed[file].mcpServers?.image_generation) throw new Error(`${file}: missing image_generation server`);
+          }
+          if (parsed["package.json"].private) throw new Error("package.json: private must be removed for npm publishing");
+          if (!parsed["package.json"].bin?.["imagegen-toolkit"]) throw new Error("package.json: missing bin");
+          if (!parsed[".claude-plugin/plugin.json"].mcpServers?.image_generation) throw new Error("claude manifest: missing mcpServers");
+
           const text = fs.readFileSync("skills/generate-image/SKILL.md", "utf8");
           if (!text.startsWith("---\n")) throw new Error("SKILL.md is missing frontmatter");
           const frontmatter = text.split("---")[1];
@@ -44,8 +82,38 @@ jobs:
           const description = frontmatter.match(/^description:\s*"?([\s\S]*?)"?\s*$/m);
           if (!description) throw new Error("SKILL.md is missing description");
           if (description[1].length > 1024) throw new Error("SKILL.md description exceeds 1024 characters");
-          console.log("JSON and skill frontmatter OK");
+          console.log(`JSON, manifests and skill frontmatter OK (version ${version})`);
           '
+
+      - name: Verify npm package contents
+        run: |
+          set -euo pipefail
+          npm pack --dry-run --json > /tmp/pack.json
+          node -e '
+          const fs = require("fs");
+          const parsed = JSON.parse(fs.readFileSync("/tmp/pack.json", "utf8"));
+          const packageInfo = Array.isArray(parsed) ? parsed[0] : Object.values(parsed)[0];
+          const files = new Set(packageInfo.files.map((entry) => entry.path));
+          for (const need of [
+            "bin/imagegen-toolkit.mjs",
+            "mcp/server.mjs",
+            "skills/generate-image/SKILL.md",
+            ".zcode-plugin/plugin.json",
+            ".claude-plugin/plugin.json",
+            ".claude-plugin/marketplace.json",
+            ".codex-plugin/plugin.json",
+            ".codex-plugin/mcp.json",
+            ".cursor-plugin/plugin.json",
+            ".agents/plugins/marketplace.json",
+            "mcp.json",
+            "marketplace.json",
+          ]) {
+            if (!files.has(need)) throw new Error(`npm package is missing ${need}`);
+          }
+          if (files.has("LICENSE") === false) throw new Error("npm package is missing LICENSE");
+          console.log(`npm package contents OK (${files.size} files)`);
+          '
+
 
       - name: Check relative Markdown links
         run: |

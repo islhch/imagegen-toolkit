@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 交互式初始化 ~/.zcode/image-generation.json。零依赖，运行：node setup.mjs
+// 交互式初始化 ~/.agents/image-generation.json。零依赖，运行：node setup.mjs
 import { chmod, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -13,13 +13,17 @@ const DEFAULT_MODELS = {
 
 const USAGE = `用法：node setup.mjs
 
-交互式创建或更新 ZCode 生图插件配置。
-默认写入 ~/.zcode/image-generation.json；
+交互式创建或更新生图配置。
+默认写入 ~/.agents/image-generation.json（多个 agent 共用同一份）；
 设置 IMAGE_GENERATION_CONFIG 可以指定其它路径。`;
+
+function defaultConfigPath() {
+  return join(homedir(), ".agents", "image-generation.json");
+}
 
 function configPath() {
   const raw = process.env.IMAGE_GENERATION_CONFIG?.trim();
-  return raw ? resolve(raw) : join(homedir(), ".zcode", "image-generation.json");
+  return raw ? resolve(raw) : defaultConfigPath();
 }
 
 /** 把回调式 readline.question 包成 Promise；回调式 Interface 才有 _writeToOutput，可用来隐藏 Key。 */
@@ -210,7 +214,7 @@ async function main() {
     console.log(`  proxy: ${proxy}`);
     console.log(`  defaultModel: ${defaultModel}`);
     console.log(`  API Key: ${apiKey === existingApiKey && existingApiKey ? "保留现有（不回显）" : "已保存（不回显）"}`);
-    console.log("\n下一步：新建或重启 ZCode 会话，然后直接说「生图」。");
+    console.log("\n下一步：重启或新建 agent 会话，然后直接说「生图」。");
   } finally {
     rl.close();
   }

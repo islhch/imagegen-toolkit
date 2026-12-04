@@ -1,8 +1,7 @@
 # 可移植的 OpenAI 兼容生图工具包
 
-**让任何支持 MCP 的 Agent 具备 GPT 级生图能力** —— 通用 stdio MCP 服务 + 可复用技能，也可以作为 ZCode 插件一键安装。
+**让任何支持 MCP 的 Agent 具备 GPT 级生图能力** —— 通用 stdio MCP 服务 + 可复用技能，可作为agent的插件一键安装，或用 `npx` 直接接入。
 
-[其它 Agent](./OTHER_AGENTS.md)
 
 支持生图、改图、多图合成与 GIF，经 OpenAI 兼容中转站调用，结果保存到工作区。默认面向 `gpt-image-2.6` 系列（`flare` / `sunburst` / `base`），也可以直接填中转站支持的其它模型 ID。
 
@@ -21,23 +20,70 @@
 - [CI 与发布](#ci-release)
 - [参与贡献](#contributing)
 - [许可](#许可)
+- [免责声明](#免责声明)
 
 ## 包含组件
 
 - [mcp/server.mjs](mcp/server.mjs) — MCP 服务 `image_generation`（stdio，Node.js，零 npm 依赖），提供一个工具 `generate_image`。
 - [skills/generate-image/](skills/generate-image/) — 技能 `generate-image`，按 OpenAI 官方 imagegen 的结构组织：`SKILL.md` + `references/prompting.md` + `references/sample-prompts.md` + `agents/openai.yaml` + `assets/`。插件清单同时声明 `skills` 和 `mcpServers`，导入插件时技能和工具一起生效。
-- [setup.mjs](setup.mjs) — 零依赖的交互式初始化脚本，运行 `node setup.mjs` 创建或更新 `~/.zcode/image-generation.json`。
+- [bin/imagegen-toolkit.mjs](bin/imagegen-toolkit.mjs) — npm 包的命令行入口：默认以 stdio MCP 服务运行，`init` 进入交互式配置。
+- [setup.mjs](setup.mjs) — 零依赖的交互式初始化脚本，运行 `node setup.mjs`（或 `npx imagegen-toolkit init`）创建或更新 `~/.agents/image-generation.json`。
 
 ## 安装
 
-本仓库同时是一个 ZCode 插件市场，无需克隆代码，直接用仓库地址安装：
+支持插件安装的客户端：**ZCode、Claude Code**；Codex 和 Cursor 可导入仓库里的插件清单，也可以用 npx 直接注册。没有插件系统的客户端见下方 [其它客户端（npx）](#其它客户端npx)。
 
-1. 打开 **插件市场 → 添加 → 添加插件市场**。
-2. 粘贴 `https://github.com/islhch/imagegen-toolkit`，核实来源后确认添加。
-3. 在 **个人** 页找到 **imagegen-toolkit** 市场，安装 **Imagegen 工具包** 插件；之后可在 **设置 → 插件** 中管理。
-4. 安装或更新后新建会话，再按 [使用前提](#使用前提) 和 [配置](#配置) 完成设置。
+### ZCode
 
-**其它Agent：** MCP 服务和技能并不绑定 ZCode，Claude Code、Codex、Cursor等客户端也能用。各客户端的 MCP 注册方式、技能复制位置和共享配置，见 [OTHER_AGENTS.md](OTHER_AGENTS.md)。
+1. 打开 **插件市场 → 添加 → 添加插件市场**，粘贴 `https://github.com/islhch/imagegen-toolkit`，核实来源后确认添加。
+2. 在 **个人** 页找到 **imagegen-toolkit** 市场，安装 **Imagegen 工具包** 插件；之后可在 **设置 → 插件** 中管理。
+3. 新建会话，按 [配置](#配置) 填中转站信息。
+
+### Claude Code
+
+1. 添加市场并安装，技能和 MCP 工具会一起生效：
+
+   ```text
+   /plugin marketplace add islhch/imagegen-toolkit
+   /plugin install imagegen-toolkit@imagegen-toolkit
+   ```
+
+2. 新建会话，按 [配置](#配置) 填中转站信息。
+
+### Codex
+
+1. 注册 MCP 服务：
+
+   ```bash
+   codex mcp add image_generation -- npx -y imagegen-toolkit
+   ```
+
+2. （可选）导入仓库里的 `.codex-plugin/` 清单，可以把技能一起带上；入口以你的 Codex 版本为准。
+3. 按 [配置](#配置) 填中转站信息。
+
+### Cursor
+
+1. 在 MCP 设置里添加：
+
+   ```json
+   {
+     "mcpServers": {
+       "image_generation": {
+         "command": "npx",
+         "args": ["-y", "imagegen-toolkit"]
+       }
+     }
+   }
+   ```
+
+2. （可选）导入仓库里的 `.cursor-plugin/` 清单。
+3. 按 [配置](#配置) 填中转站信息。
+
+### 其它客户端（npx）
+
+没有插件系统的客户端（Cline、Continue 等）用通用 stdio MCP 方式接入，步骤见 [OTHER_AGENTS.md](OTHER_AGENTS.md)。
+
+需要 Node.js 20+；首次运行会下载 npm 包，之后走缓存。
 
 ## 使用前提
 
@@ -46,16 +92,18 @@
   - `POST {baseUrl}/v1/images/edits`（参考图改图，multipart）
 - Node.js 20 或更高版本。**需要走代理时**要 Node 22.19+（用到 `--use-env-proxy`）。
 - 不再需要 ZCode Coding Plan，也不再向 ZCode 官方生图服务发请求。
-- 安装或更新插件后需新建 ZCode 会话。
+- 安装或更新插件后需新建会话。
 
 ## 配置
 
-默认读取 `~/.zcode/image-generation.json`（Windows 上是 `C:\Users\<你>\.zcode\image-generation.json`）。
+所有客户端共用一份配置文件：`~/.agents/image-generation.json`（Windows：`C:\Users\<你>\.agents\image-generation.json`）。多个 agent 共用同一份，不用分别配置；首次调用时如果文件不存在，服务端会自动创建空白模板并提示你填写。
 
 ### 快速初始化
 
 ```bash
 node setup.mjs
+# 通过 npm 包安装时也可以用
+npx imagegen-toolkit init
 ```
 
 按提示填写 `baseUrl`、`API Key`、`proxy`、`defaultModel`。脚本会写入配置（权限 600），已存在时先确认是否覆盖；API Key 输入不回显，直接回车可以保留现有值。
@@ -84,14 +132,14 @@ node setup.mjs
 | `defaultModel` | 不传 `model` 时用的别名或模型 ID，默认 `base`。 |
 | `models` | 别名到模型 ID 的映射；代码不写死模型，加新模型只改配置。 |
 
-> 工具包**不会自动创建**这个文件，也不会弹窗提示。首次使用前请运行 `node setup.mjs`，或按上面的示例手动创建并填入 `baseUrl` 和 `apiKey`；换机器、换用户或分享给他人时都需要各自创建。缺少配置时，工具会返回配置路径和示例 JSON，Agent 会把这段错误转述给你。
+> 没填 `baseUrl` 或 `apiKey` 时，工具会返回配置路径并提醒你补全，也可以在环境变量里提供。配置里含 API Key，**不要提交到版本库**。
 
-环境变量可以覆盖配置：
+配置文件里没填对应项时，服务端会回落到环境变量：
 
 | 变量 | 作用 |
 | --- | --- |
 | `IMAGE_GENERATION_CONFIG` | 配置文件路径 |
-| `IMAGE_GENERATION_BASE_URL` / `IMAGE_GENERATION_API_KEY` | 没有配置文件时也能运行 |
+| `IMAGE_GENERATION_BASE_URL` / `IMAGE_GENERATION_API_KEY` | 配置文件里没填时使用 |
 | `IMAGE_GENERATION_PROXY` | 覆盖 `proxy` |
 | `IMAGE_GENERATION_TIMEOUT_MS` / `IMAGE_GENERATION_CALL_BUDGET_MS` | 单请求超时 / 整次调用预算 |
 | `IMAGE_GENERATION_MAX_RESPONSE_BYTES` / `IMAGE_GENERATION_MAX_DOWNLOAD_BYTES` | 响应 / 下载上限 |
@@ -106,7 +154,7 @@ Node 的 `fetch` 不读 Windows 系统代理。MCP 服务启动时会：
 
 注意：
 
-- `proxy` 只在启动时生效，改了配置要新建 ZCode 会话。
+- `proxy` 只在启动时生效，改了配置要重启会话。
 - 代理参数依赖 Node 22.19+；老版本会在 stderr 提示，然后按直连尝试。
 - 生成的图片通常以 `b64_json` 直接返回，不依赖图片托管域名；只有中转站只给 URL 时才下载，下载同样走代理。
 
@@ -163,13 +211,13 @@ Node 的 `fetch` 不读 Windows 系统代理。MCP 服务启动时会：
 <a id="other-agents"></a>
 ## 其它 Agent
 
-MCP 服务和技能并不绑定 ZCode。Claude Code、Codex、Cursor/Cline 等接入方式见 [OTHER_AGENTS.md](OTHER_AGENTS.md)。
+没有插件系统的客户端（Cline、Continue 等），按通用 stdio MCP 方式接入即可，步骤见 [OTHER_AGENTS.md](OTHER_AGENTS.md)。
 
 <a id="ci-release"></a>
 ## CI 与发布
 
 - [`.github/workflows/ci.yml`](.github/workflows/ci.yml)：在 Node 20/22 上检查语法、JSON、技能 frontmatter、相对链接和 MCP 握手。
-- [`.github/workflows/release.yml`](.github/workflows/release.yml)：推送 `v*` 标签时打包 `imagegen-toolkit.zip`（附 SHA-256），创建 GitHub Release。
+- [`.github/workflows/release.yml`](.github/workflows/release.yml)：推送 `v*` 标签时校验 tag 与版本号一致，发布 npm 包（带 provenance 签名），并打包 `imagegen-toolkit.zip`（附 SHA-256）创建 GitHub Release。
 
 <a id="contributing"></a>
 ## 参与贡献
@@ -182,4 +230,10 @@ Apache-2.0。本仓库的许可证文本见 [LICENSE](LICENSE)。
 
 本项目基于 Z.ai 的 ZCode 生图插件（Apache-2.0）做了大幅修改，MCP 服务已重写为 OpenAI 兼容中转站后端。技能中的提示词方法论、样例配方、结构、图标和 `agents/openai.yaml` 改编自 OpenAI 的 imagegen skill（Apache-2.0），其许可证副本见 [licenses/openai-imagegen-LICENSE.txt](licenses/openai-imagegen-LICENSE.txt)。
 
-本项目是独立项目，与 OpenAI、Z.ai 没有隶属或背书关系；模型名称和商标归各自所有者。请确保你使用的中转站符合上游服务条款和当地法律。
+## 免责声明
+
+- 本项目是个人学习与研究项目。
+- 本项目与 OpenAI、Z.ai、Anthropic 及其关联公司没有任何隶属、合作或背书关系；文中出现的模型名称和商标归各自所有者。
+- 软件按“现状”提供，不对适用性、稳定性、安全性或合规性作任何明示或暗示的担保。
+- 使用本项目（包括调用中转站、生成与使用图片）产生的一切后果由使用者自行承担。
+- 请确保你使用的中转站符合其服务条款和当地法律；Apache-2.0 允许商业使用，但商业场景下的合规、费用与风险请自行评估。

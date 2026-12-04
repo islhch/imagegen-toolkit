@@ -1,0 +1,44 @@
+{
+  "name": "imagegen-toolkit",
+  "version": "0.2.0",
+  "description": "让任何支持 MCP 的 Agent 具备 GPT 级生图能力：通用 stdio MCP 服务 + 可复用技能，支持生图、改图、多图合成与 GIF，经 OpenAI 兼容中转站调用。",
+  "author": {
+    "name": "islhch",
+    "email": "islhch@163.com",
+    "url": "https://github.com/islhch"
+  },
+  "homepage": "https://github.com/islhch/imagegen-toolkit",
+  "repository": "https://github.com/islhch/imagegen-toolkit",
+  "license": "Apache-2.0",
+  "keywords": [
+    "image-generation",
+    "text-to-image",
+    "image-to-image",
+    "image-edit",
+    "gif",
+    "openai",
+    "mcp",
+    "agent-skills"
+  ],
+  "skills": "./skills",
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "interface": {
+    "displayName": "Imagegen Toolkit",
+    "shortDescription": "给任何 Agent 加上 GPT 级生图能力",
+    "longDescription": "让任何支持 MCP 的 Agent 具备 GPT 级生图能力：通用 stdio MCP 服务 + 可复用技能，支持生图、改图、多图合成与 GIF，经 OpenAI 兼容中转站调用，结果保存到工作区。",
+    "developerName": "islhch",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/islhch/imagegen-toolkit",
+    "defaultPrompt": [
+      "用 generate_image 画一张极简的产品海报",
+      "把这张图片改成水彩风格，保持主体不变",
+      "把这两张图合成到一个场景里"
+    ],
+    "composerIcon": "./skills/generate-image/assets/imagegen-small.svg",
+    "logo": "./skills/generate-image/assets/imagegen.png"
+  }
+}
