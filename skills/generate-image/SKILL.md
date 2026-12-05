@@ -252,6 +252,24 @@ Routing rules:
 - If the choice would materially change cost or latency and the user seems to care, say which model you chose and why; do not block the request on a question.
 - Any other model ID supported by the relay can be passed as `model`. Do not invent IDs.
 
+### Fallback on failure
+
+The aliases point at the models configured on the relay (the `gpt-image-2.6` family by default). If a call fails with a timeout, a 5xx, or a "model not found" error, retry once with the matching 2.5 model instead of giving up:
+
+| Preferred alias | Fallback model ID |
+| --- | --- |
+| `flare` | `gpt-image-2.5-flare` |
+| `sunburst` | `gpt-image-2.5-sunburst` |
+| `base` | `gpt-image-2.5` |
+
+Rules:
+
+- Wait 30–60 seconds before the fallback attempt; the timed-out request may already have been accepted.
+- Tell the user you switched models and why, and report the model actually used.
+- Retry at most once. Do not loop over model IDs, and do not silently downgrade a final deliverable.
+- If the fallback also fails, report both errors and stop.
+- Do this by passing the fallback as an explicit `model` ID. Never change the configuration file or the alias mapping to work around a failure.
+
 ## Tool parameters
 
 | Parameter | Notes |
@@ -279,7 +297,7 @@ The tool returns a readable error message. Relay text is quoted as `中转站消
 
 - `401` / `403` / “API Key 无效”: the local relay key is missing, wrong, or expired. Tell the user to check `~/.agents/image-generation.json`. **Never ask the user to paste the full API key into chat**; point them to the local config file instead.
 - `429` / “请求过于频繁”: the tool already retries once. If it still fails, tell the user to wait before trying again.
-- `5xx` / timeout: the request may already have been accepted. Say so and advise waiting; an immediate retry may be charged twice.
+- `5xx` / timeout: the request may already have been accepted. Say so, wait 30–60 seconds, then retry once with the matching 2.5 fallback model (see Model routing → Fallback on failure); an immediate retry may be charged twice.
 - A content-moderation or policy error: rephrase the prompt once, removing the likely offending element. Do not keep retrying the same wording.
 - `404` / “模型不存在”: the model ID is not available on this relay. Fall back to `flare` / `sunburst` / `base` and mention the substitution.
 - A missing-config error: show the expected path and the config example from the message.

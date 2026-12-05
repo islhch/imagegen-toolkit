@@ -179,6 +179,18 @@ Node 的 `fetch` 不读 Windows 系统代理。MCP 服务启动时会：
 
 也可以直接填中转站的其它模型 ID（如 `gpt-image-2.5-flare`、`nano-banana-pro`），只要该模型支持 images 接口。
 
+### 模型降级
+
+别名默认指向配置里的 2.6 系列。如果请求超时、返回 5xx 或提示模型不存在，可以改用下面的备用模型重试一次（不用改配置文件，直接把完整模型 ID 传给 `model`）：
+
+| 首选别名 | 备用模型 ID |
+| --- | --- |
+| `flare` | `gpt-image-2.5-flare` |
+| `sunburst` | `gpt-image-2.5-sunburst` |
+| `base` | `gpt-image-2.5` |
+
+超时可能已经生成并产生费用，建议等 30–60 秒再重试，并且只重试一次。
+
 ### 参数
 
 | 参数 | 必填 | 说明 |
