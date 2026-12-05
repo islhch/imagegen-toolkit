@@ -1,5 +1,6 @@
 name: Pages
 
+# Deploys the static site in docs/ whenever docs or this workflow changes.
 on:
   push:
     branches: [main]
