@@ -2,6 +2,7 @@
 
 **让任何支持 MCP 的 Agent 具备 GPT 级生图能力** —— 通用 stdio MCP 服务 + 可复用技能，可作为agent的插件一键安装，或用 `npx` 直接接入。
 
+[在线首页](https://islhch.github.io/imagegen-toolkit/) · [接入文档](https://islhch.github.io/imagegen-toolkit/agents.html) · [手动接入（其它客户端）](./OTHER_AGENTS.md)
 
 支持生图、改图、多图合成与 GIF，经 OpenAI 兼容中转站调用，结果保存到工作区。默认面向 `gpt-image-2.6` 系列（`flare` / `sunburst` / `base`），也可以直接填中转站支持的其它模型 ID。
 
@@ -52,36 +53,36 @@
 
 ### Codex
 
-1. 注册 MCP 服务：
+1. 导入仓库里的 `.codex-plugin/` 插件清单：插件已声明 MCP 服务，技能随插件一起生效，不需要再单独添加 npx 配置。入口以你的 Codex 版本为准。
+2. 运行 `npx imagegen-toolkit init`，按 [配置](#配置) 填中转站信息。
+3. 新建会话，确认工具出现 `generate_image`、技能出现 `generate-image`。
 
-   ```bash
-   codex mcp add image_generation -- npx -y imagegen-toolkit
-   ```
-
-2. （可选）导入仓库里的 `.codex-plugin/` 清单，可以把技能一起带上；入口以你的 Codex 版本为准。
-3. 按 [配置](#配置) 填中转站信息。
+版本不支持导入插件时再手动注册：`codex mcp add image_generation -- npx -y imagegen-toolkit`，技能用 `npx skills add islhch/imagegen-toolkit -g -a codex` 安装。
 
 ### Cursor
 
-1. 在 MCP 设置里添加：
+1. 导入仓库里的 `.cursor-plugin/` 插件清单：插件根目录的 `mcp.json` 提供 MCP 服务，技能随插件一起生效。
+2. 运行 `npx imagegen-toolkit init`，按 [配置](#配置) 填中转站信息。
+3. 重启客户端，确认工具和技能都已加载。
 
-   ```json
-   {
-     "mcpServers": {
-       "image_generation": {
-         "command": "npx",
-         "args": ["-y", "imagegen-toolkit"]
-       }
-     }
-   }
-   ```
+版本不支持导入插件时再手动配置：
 
-2. （可选）导入仓库里的 `.cursor-plugin/` 清单。
-3. 按 [配置](#配置) 填中转站信息。
+```json
+{
+  "mcpServers": {
+    "image_generation": {
+      "command": "npx",
+      "args": ["-y", "imagegen-toolkit"]
+    }
+  }
+}
+```
+
+技能用 `npx skills add islhch/imagegen-toolkit -g -a cursor` 安装。
 
 ### 其它客户端（npx）
 
-没有插件系统的客户端（Cline、Continue 等）用通用 stdio MCP 方式接入，步骤见 [OTHER_AGENTS.md](OTHER_AGENTS.md)。
+没有插件系统的客户端（Cline、Continue 等）用通用 stdio MCP 方式接入，步骤见 [OTHER_AGENTS.md](OTHER_AGENTS.md)。除了 MCP 配置，还需要安装技能——MCP 只提供 `generate_image` 工具，技能负责何时调用、怎么写提示词；可以用 `npx skills add islhch/imagegen-toolkit -g -a <agent>`，或克隆仓库后手动复制 `skills/generate-image` 整个目录。
 
 需要 Node.js 20+；首次运行会下载 npm 包，之后走缓存。
 

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>接入你的 Agent · imagegen-toolkit</title>
+<meta name="description" content="imagegen-toolkit 接入文档：ZCode、Claude Code、Codex、Cursor 与其它 stdio MCP 客户端的安装、配置与排障。" />
+<meta name="theme-color" content="#f5f7fc" />
+<link rel="icon" href="./assets/logo/logo-mark.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="./site.css" />
+</head>
+<body class="docs-page">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="wordmark" href="./index.html"><img class="wordmark-mark" src="./assets/logo/logo-mark.svg" width="32" height="32" alt="" />imagegen<span class="wordmark-light">-toolkit</span></a>
+    <nav class="nav" aria-label="主导航">
+      <a href="./index.html">首页</a>
+      <a href="./agents.html" aria-current="page">接入文档</a>
+      <a href="#config">配置</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <span class="spacer"></span>
+    <a class="header-repo" href="https://github.com/islhch/imagegen-toolkit" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+    <a class="solid-btn header-cta" href="./index.html">返回首页</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="打开导航"><span></span><span></span></button>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="移动端导航" hidden>
+    <a href="./index.html">首页</a><a href="#install">选择客户端</a><a href="#config">配置</a><a href="#faq">常见问题</a><a href="https://github.com/islhch/imagegen-toolkit" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow">接入文档</span>
+      <h1>把生图接进你的 Agent</h1>
+      <p>选择你正在用的客户端，按步骤装好即可。ZCode、Claude Code、Codex、Cursor 都可以导入插件，工具和技能一起生效；没有插件系统的客户端用 npx 注册 MCP，并单独安装技能。</p>
+      <div class="code hero-install" data-language="shell">
+        <button class="copy" type="button">复制</button>
+        <pre><code>npx -y imagegen-toolkit</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--paper" id="install">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>选择客户端</h2>
+        <p>装完之后都跳到同一份配置：<code>~/.agents/image-generation.json</code>。</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="客户端">
+        <button class="tab" role="tab" id="zcode" aria-selected="true" data-tab="zcode" aria-controls="panel-zcode" tabindex="0"><img src="./assets/logos/zcode.svg" width="20" height="20" alt="" />ZCode</button>
+        <button class="tab" role="tab" id="claude" aria-selected="false" data-tab="claude" aria-controls="panel-claude" tabindex="-1"><img src="./assets/logos/claude.svg" width="20" height="20" alt="" />Claude Code</button>
+        <button class="tab" role="tab" id="codex" aria-selected="false" data-tab="codex" aria-controls="panel-codex" tabindex="-1"><img src="./assets/logos/codex.svg" width="20" height="20" alt="" />Codex</button>
+        <button class="tab" role="tab" id="cursor" aria-selected="false" data-tab="cursor" aria-controls="panel-cursor" tabindex="-1"><img src="./assets/logos/cursor.svg" width="20" height="20" alt="" />Cursor</button>
+        <button class="tab" role="tab" id="other" aria-selected="false" data-tab="other" aria-controls="panel-other" tabindex="-1">其它客户端</button>
+      </div>
+
+      <div class="panel active" id="panel-zcode" role="tabpanel" aria-labelledby="zcode" tabindex="0" data-panel="zcode">
+        <ol class="steps">
+          <li><span class="num">1</span><div>
+            <h3>添加插件市场</h3>
+            <p class="note">打开 <strong>插件市场 → 添加 → 添加插件市场</strong>，粘贴仓库地址。</p>
+            <div class="code" data-language="url"><button class="copy" type="button">复制</button><pre><code>https://github.com/islhch/imagegen-toolkit</code></pre></div>
+          </div></li>
+          <li><span class="num">2</span><div>
+            <h3>安装插件</h3>
+            <p class="note">在 <strong>个人</strong> 页找到 <strong>imagegen-toolkit</strong> 市场，安装 <strong>Imagegen 工具包</strong>。</p>
+          </div></li>
+          <li><span class="num">3</span><div>
+            <h3>配置中转站</h3>
+            <p class="note">新建会话后运行 <code>npx imagegen-toolkit init</code>，或按下方 <a href="#config">配置</a> 手动填写。</p>
+          </div></li>
+        </ol>
+      </div>
+
+      <div class="panel" id="panel-claude" role="tabpanel" aria-labelledby="claude" tabindex="0" data-panel="claude" hidden>
+        <ol class="steps">
+          <li><span class="num">1</span><div>
+            <h3>添加市场并安装</h3>
+            <div class="code" data-language="claude code"><button class="copy" type="button">复制</button><pre><code>/plugin marketplace add islhch/imagegen-toolkit
+/plugin install imagegen-toolkit@imagegen-toolkit</code></pre></div>
+          </div></li>
+          <li><span class="num">2</span><div>
+            <h3>配置中转站</h3>
+            <p class="note">新建会话后运行 <code>npx imagegen-toolkit init</code>。</p>
+          </div></li>
+        </ol>
+      </div>
+
+      <div class="panel" id="panel-codex" role="tabpanel" aria-labelledby="codex" tabindex="0" data-panel="codex" hidden>
+        <ol class="steps">
+          <li><span class="num">1</span><div>
+            <h3>导入插件</h3>
+            <p class="note">在 Codex 中导入仓库里的 <code>.codex-plugin/</code> 清单。插件已经声明 MCP 服务，技能也随插件一起生效，不需要再单独添加 npx 配置。导入入口以你的 Codex 版本为准。</p>
+          </div></li>
+          <li><span class="num">2</span><div>
+            <h3>配置中转站</h3>
+            <p class="note">运行 <code>npx imagegen-toolkit init</code>，填写地址和 API Key。</p>
+          </div></li>
+          <li><span class="num">3</span><div>
+            <h3>新建会话确认</h3>
+            <p class="note">重启或新建会话，确认工具列表出现 <code>generate_image</code>，技能列表出现 <code>generate-image</code>。</p>
+          </div></li>
+        </ol>
+        <p class="note">当前版本不支持导入插件时再手动注册：<code>codex mcp add image_generation -- npx -y imagegen-toolkit</code>，技能用 <code>npx skills add islhch/imagegen-toolkit -g -a codex</code> 安装。</p>
+      </div>
+
+      <div class="panel" id="panel-cursor" role="tabpanel" aria-labelledby="cursor" tabindex="0" data-panel="cursor" hidden>
+        <ol class="steps">
+          <li><span class="num">1</span><div>
+            <h3>导入插件</h3>
+            <p class="note">导入仓库里的 <code>.cursor-plugin/</code> 清单。插件根目录的 <code>mcp.json</code> 会提供 MCP 服务，技能也随插件一起生效，不需要再单独添加配置。</p>
+          </div></li>
+          <li><span class="num">2</span><div>
+            <h3>配置中转站</h3>
+            <p class="note">运行 <code>npx imagegen-toolkit init</code>，填写地址和 API Key。</p>
+          </div></li>
+          <li><span class="num">3</span><div>
+            <h3>重启并确认</h3>
+            <p class="note">重启客户端，确认工具列表出现 <code>generate_image</code>，技能列表出现 <code>generate-image</code>。</p>
+          </div></li>
+        </ol>
+        <p class="note">当前版本不支持导入插件时再手动配置：在 MCP 设置里加入下面的 JSON，并用 <code>npx skills add islhch/imagegen-toolkit -g -a cursor</code> 安装技能。</p>
+        <div class="code" data-language="json"><button class="copy" type="button">复制</button><pre><code>{
+  "mcpServers": {
+    "image_generation": {
+      "command": "npx",
+      "args": ["-y", "imagegen-toolkit"]
+    }
+  }
+}</code></pre></div>
+      </div>
+
+      <div class="panel" id="panel-other" role="tabpanel" aria-labelledby="other" tabindex="0" data-panel="other" hidden>
+        <div class="other-intro">
+          <h3>适用于 Cline、Continue、Trae 等 stdio MCP 客户端</h3>
+          <p>这类客户端没有本项目的插件清单，需要装两样东西：<strong>MCP 服务</strong>提供 <code>generate_image</code> 工具；<strong>技能</strong>告诉 Agent 何时该用、怎么写提示词、怎么选模型。只配 MCP 也能调用工具，但效果会差不少。</p>
+        </div>
+        <ol class="steps other-steps">
+          <li><span class="num">1</span><div>
+            <h3>注册 MCP 服务（工具）</h3>
+            <p class="note">把这段合并到客户端的 MCP 配置。客户端会在启动时自动执行 npx 拉取并运行服务，不需要先在终端手动运行这条命令。确认终端可以运行 Node.js 20+。</p>
+            <div class="code" data-language="json"><button class="copy" type="button">复制</button><pre><code>{
+  "mcpServers": {
+    "image_generation": {
+      "command": "npx",
+      "args": ["-y", "imagegen-toolkit"]
+    }
+  }
+}</code></pre></div>
+          </div></li>
+          <li><span class="num">2</span><div>
+            <h3>安装技能（核心用法）</h3>
+            <p class="note">推荐用 skills CLI，一条命令装到对应客户端：</p>
+            <div class="code" data-language="shell"><button class="copy" type="button">复制</button><pre><code>npx skills add islhch/imagegen-toolkit -g -a &lt;agent&gt;</code></pre></div>
+            <p class="note">把 <code>&lt;agent&gt;</code> 换成客户端标识，例如 <code>claude-code</code>、<code>codex</code>、<code>cursor</code>；不确定就省略 <code>-a</code>，运行后会让你选。</p>
+            <p class="note">也可以手动复制：克隆仓库后，把整个技能目录放进客户端的 skills 目录（常见位置：<code>~/.claude/skills</code>、<code>~/.codex/skills</code>、<code>~/.cursor/skills</code>、<code>~/.agents/skills</code>）：</p>
+            <div class="code" data-language="shell"><button class="copy" type="button">复制</button><pre><code>mkdir -p "&lt;技能目录&gt;"
+cp -r skills/generate-image "&lt;技能目录&gt;/generate-image"</code></pre></div>
+            <p class="note">必须复制整个目录，<code>references/</code> 里的提示词方法要用到；只放 <code>SKILL.md</code> 会缺参考文件。</p>
+          </div></li>
+          <li><span class="num">3</span><div>
+            <h3>重启客户端，确认工具与技能都在</h3>
+            <p class="note">完全退出并重新打开客户端：MCP 工具列表里应出现 <code>generate_image</code>，技能列表里应出现 <code>generate-image</code>。请从项目目录启动客户端，让生成文件保存到预期工作区。</p>
+          </div></li>
+          <li><span class="num">4</span><div>
+            <h3>配置中转站，然后新建会话</h3>
+            <p class="note">运行初始化向导，填写中转站地址和 API Key。配置保存在所有客户端共用的 <code>~/.agents/image-generation.json</code>。</p>
+            <div class="code" data-language="shell"><button class="copy" type="button">复制</button><pre><code>npx -y imagegen-toolkit init</code></pre></div>
+            <p class="note">完成后新建会话，用自然语言试着生成一张图。不要把配置文件或 API Key 提交到版本库。</p>
+          </div></li>
+        </ol>
+        <p class="other-help">需要手动运行 MCP 服务或排查路径、代理问题？查看 <a href="https://github.com/islhch/imagegen-toolkit/blob/main/OTHER_AGENTS.md" target="_blank" rel="noopener">手动接入与排障说明</a>。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="config">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>配置</h2>
+        <p>所有客户端共用一份配置文件，不用重复配置。</p>
+      </div>
+      <div class="grid grid--2">
+        <div class="card">
+          <h3>配置文件</h3>
+          <p>默认路径 <code>~/.agents/image-generation.json</code>。首次调用时如果不存在，会自动创建空白模板并提示填写。</p>
+          <div class="code" data-language="shell" style="margin-top:14px"><button class="copy" type="button">复制</button><pre><code>npx imagegen-toolkit init</code></pre></div>
+          <p class="note" style="margin-top:12px">按提示填写 <code>baseUrl</code>、<code>apiKey</code>、<code>proxy</code> 和默认模型即可。</p>
+        </div>
+        <div class="card">
+          <h3>环境变量（可选）</h3>
+          <p>配置文件里留空时，服务端会回落到环境变量：</p>
+          <table style="margin-top:12px">
+            <tr><th>变量</th><th>作用</th></tr>
+            <tr><td><code>IMAGE_GENERATION_BASE_URL</code></td><td>中转站地址</td></tr>
+            <tr><td><code>IMAGE_GENERATION_API_KEY</code></td><td>中转站 Key</td></tr>
+            <tr><td><code>IMAGE_GENERATION_PROXY</code></td><td><code>auto</code> / <code>off</code> / 代理地址</td></tr>
+            <tr><td><code>IMAGE_GENERATION_CONFIG</code></td><td>自定义配置文件路径</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--paper" id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>常见问题</h2>
+      </div>
+      <details open>
+        <summary>需要什么前置条件？</summary>
+        <p>Node.js 20+，以及一个 OpenAI 兼容中转站的 baseUrl 和 apiKey（支持 images generations / edits）。需要走代理时建议 Node 22.19+。</p>
+      </details>
+      <details>
+        <summary>为什么透明背景没生效？</summary>
+        <p>实测中转站会忽略 <code>background: transparent</code>，返回不透明 PNG。建议要求干净纯色背景，再单独做抠图。</p>
+      </details>
+      <details>
+        <summary>npx 报“不是内部或外部命令”？</summary>
+        <p>确认 Node 20+ 已安装，并使用 <code>npx -y imagegen-toolkit</code>（不要带精确版本号）。也可以 <code>npm i -g imagegen-toolkit</code> 后直接运行。</p>
+      </details>
+      <details>
+        <summary>安装后没有生图工具？</summary>
+        <p>安装或更新插件后需要新建会话；改过 <code>proxy</code> 配置也需要重启会话才会生效。</p>
+      </details>
+      <details>
+        <summary>可以商用吗？</summary>
+        <p>项目以 Apache-2.0 发布，允许商业使用；作者不提供商业支持，商业场景下的合规、费用与风险请自行评估。</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot">
+      <a class="wordmark" href="./index.html"><img class="wordmark-mark" src="./assets/logo/logo-mark.svg" width="32" height="32" alt="" />imagegen<span class="wordmark-light">-toolkit</span></a>
+      <span class="spacer"></span>
+      <a href="./index.html">首页</a>
+      <a href="https://github.com/islhch/imagegen-toolkit" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.npmjs.com/package/imagegen-toolkit" target="_blank" rel="noopener">npm</a>
+      <a href="https://github.com/islhch/imagegen-toolkit/blob/main/OTHER_AGENTS.md" target="_blank" rel="noopener">手动接入</a>
+    </div>
+    <div class="footer-legal">
+      <p><span class="legal-license">Apache-2.0</span> 个人开源项目，与 OpenAI、Z.ai、Anthropic 等厂商及其关联公司无隶属、合作或官方背书关系。</p>
+      <p>模型名称和商标归各自所有者；软件按“现状”提供，模型服务费用、内容合规与使用风险由使用者自行评估。</p>
+    </div>
+  </div>
+</footer>
+
+<script src="./vendor/prism/prism-core.min.js" data-manual defer></script>
+<script src="./vendor/prism/prism-bash.min.js" defer></script>
+<script src="./vendor/prism/prism-json.min.js" defer></script>
+<script src="./site.js" defer></script>
+</body>
+</html>
