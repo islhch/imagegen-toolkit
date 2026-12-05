@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "imagegen-toolkit",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "让任何支持 MCP 的 Agent 具备 GPT 级生图能力：通用 stdio MCP 服务 + 可复用技能，支持生图、改图、多图合成与 GIF，经 OpenAI 兼容中转站调用。",
   "license": "Apache-2.0",
   "author": {

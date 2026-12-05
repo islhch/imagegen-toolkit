@@ -83,7 +83,7 @@ node setup.mjs
 - **代理**：代理自动检测读取的是 Windows 注册表。macOS/Linux 上在配置里写 `"proxy": "http://127.0.0.1:7890"`（或 `"off"`）。`--use-env-proxy` 自重启需要 Node 22.19+。
 - **图片可能是 WebP**：中转站返回的格式可能和请求的不同；服务端按文件头识别格式并报告实际路径与格式。
 - **传输方式**：仅 stdio。如果客户端只支持 HTTP/SSE 的 MCP 服务，需要在前面加一个桥接，或者换用支持 stdio 的客户端。
-- **版本**：服务端报告 `0.2.0`。
+- **版本**：服务端报告 `0.2.1`。
 - **许可**：Apache-2.0。本仓库自身的许可证见 [LICENSE](LICENSE)。技能中的提示词指导改编自 OpenAI 的 imagegen skill；见 [licenses/openai-imagegen-LICENSE.txt](licenses/openai-imagegen-LICENSE.txt)。
 
 ## 需要复制哪些文件
