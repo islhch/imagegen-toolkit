@@ -82,7 +82,7 @@
 
 ### 其它客户端（npx）
 
-没有插件系统的客户端（Cline、Continue 等）用通用 stdio MCP 方式接入，步骤见 [OTHER_AGENTS.md](OTHER_AGENTS.md)。除了 MCP 配置，还需要安装技能——MCP 只提供 `generate_image` 工具，技能负责何时调用、怎么写提示词；可以用 `npx skills add islhch/imagegen-toolkit -g -a <agent>`，或克隆仓库后手动复制 `skills/generate-image` 整个目录。
+没有插件系统的客户端（Cline、WorkBuddy、Trae、Qoder 等）用通用 stdio MCP 方式接入，步骤见 [OTHER_AGENTS.md](OTHER_AGENTS.md)。除了 MCP 配置，还需要安装技能——MCP 只提供 `generate_image` 工具，技能负责何时调用、怎么写提示词；可以用 `npx skills add islhch/imagegen-toolkit -g -a <agent>`，或克隆仓库后手动复制 `skills/generate-image` 整个目录。
 
 需要 Node.js 20+；首次运行会下载 npm 包，之后走缓存。
 
@@ -212,7 +212,7 @@ Node 的 `fetch` 不读 Windows 系统代理。MCP 服务启动时会：
 <a id="other-agents"></a>
 ## 其它 Agent
 
-没有插件系统的客户端（Cline、Continue 等），按通用 stdio MCP 方式接入即可，步骤见 [OTHER_AGENTS.md](OTHER_AGENTS.md)。
+没有插件系统的客户端（Cline、WorkBuddy、Trae、Qoder 等），按通用 stdio MCP 方式接入即可，步骤见 [OTHER_AGENTS.md](OTHER_AGENTS.md)。
 
 <a id="ci-release"></a>
 ## CI 与发布
