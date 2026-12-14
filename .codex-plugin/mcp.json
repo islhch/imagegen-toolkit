@@ -2,7 +2,9 @@
   "mcpServers": {
     "image_generation": {
       "command": "node",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/server.mjs"],
+      "args": ["./mcp/server.mjs"],
+      "cwd": ".",
+      "env_vars": ["PWD", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "PATH"],
       "startup_timeout_sec": 30
     }
   }

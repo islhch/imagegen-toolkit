@@ -71,6 +71,13 @@ jobs:
           for (const file of mcpFiles) {
             if (!parsed[file].mcpServers?.image_generation) throw new Error(`${file}: missing image_generation server`);
           }
+          const codexMcp = parsed[".codex-plugin/mcp.json"].mcpServers.image_generation;
+          if (JSON.stringify(codexMcp).includes("CLAUDE_PLUGIN_ROOT")) {
+            throw new Error(".codex-plugin/mcp.json: Codex does not expand CLAUDE_PLUGIN_ROOT in MCP config");
+          }
+          if (codexMcp.cwd !== "." || !String(codexMcp.args?.[0]).startsWith("./")) {
+            throw new Error(".codex-plugin/mcp.json: expected cwd \".\" and a relative script path");
+          }
           if (parsed["package.json"].private) throw new Error("package.json: private must be removed for npm publishing");
           if (!parsed["package.json"].bin?.["imagegen-toolkit"]) throw new Error("package.json: missing bin");
           if (!parsed[".claude-plugin/plugin.json"].mcpServers?.image_generation) throw new Error("claude manifest: missing mcpServers");

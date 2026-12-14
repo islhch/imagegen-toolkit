@@ -518,8 +518,26 @@ function bootstrapProxy() {
 
 // ── 工作区与文件安全 ──
 
+/** 只接受真实存在的目录；Codex 会转发 PWD，而 Git Bash 的 /d/... 写法在 Windows 上不可用。 */
+function existingDir(value) {
+  if (typeof value !== "string" || !value.trim()) return undefined;
+  const candidate = value.trim();
+  if (process.platform === "win32" && !/^[A-Za-z]:[\\/]/.test(candidate) && !candidate.startsWith("\\\\")) {
+    return undefined;
+  }
+  try {
+    if (statSync(candidate).isDirectory()) return candidate;
+  } catch {}
+  return undefined;
+}
+
 function projectDir() {
-  return process.env.ZCODE_PROJECT_DIR || process.env.CLAUDE_PROJECT_DIR || process.cwd();
+  return (
+    existingDir(process.env.ZCODE_PROJECT_DIR) ||
+    existingDir(process.env.CLAUDE_PROJECT_DIR) ||
+    existingDir(process.env.PWD) ||
+    process.cwd()
+  );
 }
 
 /** 按真实路径判断（符号链接不能带出工作区），目标不存在时取最近的已存在祖先。 */
